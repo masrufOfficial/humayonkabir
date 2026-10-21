@@ -1,0 +1,158 @@
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary-dark: #004225;
+  --color-forest-dark: #003B24;
+  --color-bd-red: #D71920;
+  --color-accent-green: #36B34A;
+  --color-light-bg: #F5F8F4;
+  --color-main-text: #173B2A;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--color-main-text);
+  background-color: var(--color-light-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  overflow-x: hidden;
+  background-color: #F5F8F4;
+  min-height: 100vh;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #EBF2EC;
+}
+::-webkit-scrollbar-thumb {
+  background: #004225;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #003B24;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle Geometric Pattern for Hero and Accents */
+.hero-pattern {
+  background-color: #003B24;
+  background-image: radial-gradient(rgba(54, 179, 74, 0.12) 1px, transparent 1px), radial-gradient(rgba(215, 25, 32, 0.08) 1px, #003B24 1px);
+  background-size: 40px 40px;
+  background-position: 0 0, 20px 20px;
+}
+
+.subtle-grid {
+  background-image: linear-gradient(to right, rgba(0, 66, 37, 0.04) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(0, 66, 37, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Bengali headline spacing & typography enhancements */
+.bangla-headline {
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.bangla-body {
+  letter-spacing: 0.01em;
+  line-height: 1.75;
+}
+
+/* Custom campaign button effects */
+.campaign-btn-primary {
+  background-color: #D71920;
+  color: #FFFFFF;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.campaign-btn-primary:hover {
+  background-color: #ba131a;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -5px rgba(215, 25, 32, 0.35);
+}
+
+.campaign-btn-secondary {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(8px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.campaign-btn-secondary:hover {
+  background-color: #FFFFFF;
+  color: #003B24;
+  border-color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.25);
+}
+
+/* Card hover animation */
+.priority-card {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.priority-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 30px -10px rgba(0, 59, 36, 0.12);
+  border-color: #36B34A;
+}
+
+/* 3D Depth & Pop-out Animations */
+@keyframes float3d {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.4deg);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+}
+
+.animate-float-3d {
+  animation: float3d 6s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+
+.portrait-3d-shadow {
+  filter: drop-shadow(0 20px 30px rgba(0, 15, 8, 0.85))
+          drop-shadow(0 8px 15px rgba(0, 0, 0, 0.6))
+          drop-shadow(0 0 45px rgba(215, 25, 32, 0.3));
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+

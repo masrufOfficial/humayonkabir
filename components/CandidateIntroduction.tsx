@@ -4,8 +4,24 @@ import React from 'react';
 import Image from 'next/image';
 import { Users, ShieldCheck, Compass, Quote, CheckCircle, MapPin, Award } from 'lucide-react';
 import { CAMPAIGN_DATA } from '@/data/campaignData';
+import type { PublicSiteData } from '@/modules/public/service';
 
-export default function CandidateIntroduction() {
+interface CandidateIntroductionProps {
+  profile?: PublicSiteData['profile'];
+  section?: PublicSiteData['sections'][string];
+}
+
+export default function CandidateIntroduction({ profile, section }: CandidateIntroductionProps) {
+  const badge = section?.badgeBn || 'প্রার্থীর পরিচিতি';
+  const bioHeading = section?.titleBn || profile?.bioHeadingBn || CAMPAIGN_DATA.bioHeading;
+  const formalPortrait = profile?.formalPortraitUrl || CAMPAIGN_DATA.formalPortrait;
+  const name = profile?.nameBn || CAMPAIGN_DATA.name;
+  const bioSubtitle = profile?.bioSubtitleBn || 'জনপ্রতিনিধিত্ব নয়, একজন সেবক হিসেবে বনপাড়ার মানুষের পাশে থাকতে চাই';
+  const bioText = profile?.bioTextBn || CAMPAIGN_DATA.bioText;
+  const bioParagraph2 = profile?.bioParagraph2Bn || CAMPAIGN_DATA.bioParagraph2;
+  const specialMessage = profile?.specialMessageBn || 'বনপাড়া একটি সম্ভাবনাময় পৌরসভা। সঠিক পরিকল্পনা, স্বচ্ছ বাজেট বণ্টন এবং আধুনিক জনসেবা প্ল্যাটফর্মের মাধ্যমে এটিকে উত্তরবঙ্গের অন্যতম মডেল পৌরসভায় রূপান্তর করা সম্ভব।';
+  const credoQuote = profile?.credoQuoteBn || 'বনপাড়ার উন্নয়ন হবে প্রতিটি নাগরিকের মতামত ও সম্মানের ভিত্তিতে।';
+  const values = profile?.values?.length ? profile.values : CAMPAIGN_DATA.values;
   return (
     <section id="about" className="py-20 lg:py-28 bg-[#F5F8F4] relative subtle-grid">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -14,10 +30,10 @@ export default function CandidateIntroduction() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#004225]/10 text-[#004225] text-sm font-bold mb-3 border border-[#004225]/15">
             <span className="w-2 h-2 rounded-full bg-[#D71920]" />
-            প্রার্থীর পরিচিতি
+            {badge}
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#173B2A] tracking-tight bangla-headline mb-4">
-            {CAMPAIGN_DATA.bioHeading}
+            {bioHeading}
           </h2>
           <div className="w-20 h-1.5 bg-[#D71920] mx-auto rounded-full" />
         </div>
@@ -35,8 +51,8 @@ export default function CandidateIntroduction() {
               <div className="relative bg-white rounded-3xl p-4 shadow-xl border border-[#D8E5DC] overflow-hidden">
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-gray-100">
                   <Image
-                    src={CAMPAIGN_DATA.formalPortrait}
-                    alt={`${CAMPAIGN_DATA.name} - প্রার্থীর আনুষ্ঠানিক প্রতিকৃতি`}
+                    src={formalPortrait}
+                    alt={`${name} - প্রার্থীর আনুষ্ঠানিক প্রতিকৃতি`}
                     fill
                     className="object-cover object-top hover:scale-105 transition-transform duration-500"
                   />
@@ -47,7 +63,7 @@ export default function CandidateIntroduction() {
                     <span className="text-xs bg-[#D71920] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
                       প্রার্থী
                     </span>
-                    <h3 className="text-xl font-bold mt-1">{CAMPAIGN_DATA.name}</h3>
+                    <h3 className="text-xl font-bold mt-1">{name}</h3>
                     <p className="text-xs text-gray-200 flex items-center gap-1 mt-0.5">
                       <MapPin className="w-3.5 h-3.5 text-[#36B34A]" />
                       বনপাড়া পৌরসভা, নাটোর
@@ -59,7 +75,7 @@ export default function CandidateIntroduction() {
                 <div className="p-4 bg-[#F5F8F4] rounded-xl mt-4 border border-[#D8E5DC] flex items-center gap-3">
                   <Quote className="w-8 h-8 text-[#004225] shrink-0 opacity-80" />
                   <p className="text-xs sm:text-sm font-semibold text-[#173B2A] italic">
-                    “বনপাড়ার উন্নয়ন হবে প্রতিটি নাগরিকের মতামত ও সম্মানের ভিত্তিতে।”
+                    “{credoQuote}”
                   </p>
                 </div>
               </div>
@@ -78,20 +94,20 @@ export default function CandidateIntroduction() {
               </div>
 
               <h3 className="text-2xl sm:text-3xl font-bold text-[#003B24] mb-5 leading-snug">
-                জনপ্রতিনিধিত্ব নয়, একজন সেবক হিসেবে বনপাড়ার মানুষের পাশে থাকতে চাই
+                {bioSubtitle}
               </h3>
 
               <p className="text-base sm:text-lg text-[#173B2A] bangla-body mb-5 font-normal">
-                {CAMPAIGN_DATA.bioText}
+                {bioText}
               </p>
 
               <p className="text-base sm:text-lg text-gray-700 bangla-body mb-6 font-normal">
-                {CAMPAIGN_DATA.bioParagraph2}
+                {bioParagraph2}
               </p>
 
               <div className="p-4 rounded-xl bg-white border-l-4 border-[#004225] shadow-sm mb-6">
                 <p className="text-sm text-gray-600 font-medium">
-                  <strong className="text-[#004225]">বিশেষ বার্তা:</strong> বনপাড়া একটি সম্ভাবনাময় পৌরসভা। সঠিক পরিকল্পনা, স্বচ্ছ বাজেট বণ্টন এবং আধুনিক জনসেবা প্ল্যাটফর্মের মাধ্যমে এটিকে উত্তরবঙ্গের অন্যতম মডেল পৌরসভায় রূপান্তর করা সম্ভব।
+                  <strong className="text-[#004225]">বিশেষ বার্তা:</strong> {specialMessage}
                 </p>
               </div>
 
@@ -122,7 +138,7 @@ export default function CandidateIntroduction() {
 
         {/* 3 Compact Information Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {CAMPAIGN_DATA.values.map((val, idx) => {
+          {values.map((val, idx) => {
             const icons = [
               <Users key="1" className="w-7 h-7 text-[#004225]" />,
               <ShieldCheck key="2" className="w-7 h-7 text-[#004225]" />,
@@ -136,7 +152,7 @@ export default function CandidateIntroduction() {
               >
                 <div className="w-14 h-14 rounded-xl bg-[#004225]/10 flex items-center justify-center mb-5 group-hover:bg-[#004225] group-hover:text-white transition-colors duration-300">
                   <div className="group-hover:text-white transition-colors">
-                    {icons[idx]}
+                    {icons[idx % icons.length]}
                   </div>
                 </div>
                 <span className="text-xs font-bold text-[#D71920] uppercase tracking-wider block mb-1">

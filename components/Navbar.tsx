@@ -5,8 +5,16 @@ import Link from 'next/link';
 import { Menu, X, PhoneCall, ChevronRight } from 'lucide-react';
 import Emblem from './Emblem';
 import { CAMPAIGN_DATA, NAV_LINKS } from '@/data/campaignData';
+import type { PublicSiteData } from '@/modules/public/service';
 
-export default function Navbar() {
+interface NavbarProps {
+  profile?: PublicSiteData['profile'];
+}
+
+export default function Navbar({ profile }: NavbarProps) {
+  const name = profile?.nameBn || CAMPAIGN_DATA.name;
+  const designation = profile?.designationBn || CAMPAIGN_DATA.designation;
+  const theme = profile?.themeBn || CAMPAIGN_DATA.theme;
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
@@ -69,10 +77,10 @@ export default function Navbar() {
               <Emblem size={44} />
               <div className="flex flex-col">
                 <span className="text-white font-bold text-xl sm:text-2xl tracking-tight group-hover:text-[#36B34A] transition-colors">
-                  {CAMPAIGN_DATA.name}
+                  {name}
                 </span>
                 <span className="text-[#36B34A] text-xs sm:text-sm font-medium tracking-wide">
-                  {CAMPAIGN_DATA.designation}
+                  {designation}
                 </span>
               </div>
             </a>
@@ -150,8 +158,8 @@ export default function Navbar() {
                 <div className="flex items-center gap-3">
                   <Emblem size={36} />
                   <div>
-                    <h3 className="text-white font-bold text-lg leading-tight">{CAMPAIGN_DATA.name}</h3>
-                    <p className="text-[#36B34A] text-xs">{CAMPAIGN_DATA.designation}</p>
+                    <h3 className="text-white font-bold text-lg leading-tight">{name}</h3>
+                    <p className="text-[#36B34A] text-xs">{designation}</p>
                   </div>
                 </div>
                 <button
@@ -190,7 +198,7 @@ export default function Navbar() {
                 <span>যোগাযোগ করুন</span>
               </a>
               <p className="text-center text-xs text-gray-400">
-                “{CAMPAIGN_DATA.theme}”
+                “{theme}”
               </p>
             </div>
           </div>

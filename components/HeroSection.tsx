@@ -3,8 +3,20 @@
 import React, { useState, useRef } from 'react';
 import { ArrowRight, PhoneCall, CheckCircle2, Shield, HeartHandshake, Sparkles, Award } from 'lucide-react';
 import { CAMPAIGN_DATA } from '@/data/campaignData';
+import type { PublicSiteData } from '@/modules/public/service';
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  profile?: PublicSiteData['profile'];
+  section?: PublicSiteData['sections'][string];
+}
+
+export default function HeroSection({ profile, section }: HeroSectionProps) {
+  const eyebrow = section?.badgeBn || profile?.eyebrowBn || 'আসন্ন পৌরসভা নির্বাচন ২০২৭ • পরিবর্তনের প্রত্যয়';
+  const headline = profile?.heroHeadlineBn || CAMPAIGN_DATA.heroHeadline;
+  const headlineAccent = profile?.heroHeadlineAccentBn || CAMPAIGN_DATA.heroHeadlineAccent;
+  const name = profile?.nameBn || CAMPAIGN_DATA.name;
+  const support = section?.subtitleBn || profile?.heroSupportBn || CAMPAIGN_DATA.heroSupport;
+  const heroPortrait = profile?.heroPortraitUrl || CAMPAIGN_DATA.heroPortrait;
   const containerRef = useRef<HTMLDivElement>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
@@ -62,15 +74,15 @@ export default function HeroSection() {
             <div className="inline-flex items-center justify-center lg:justify-start mb-2.5 sm:mb-3">
               <span className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-white/10 border border-[#36B34A]/40 text-[#36B34A] text-[11px] sm:text-xs font-semibold tracking-wide backdrop-blur-md shadow-sm">
                 <span className="w-2 h-2 rounded-full bg-[#D71920] animate-pulse" />
-                আসন্ন পৌরসভা নির্বাচন ২০২৭ • পরিবর্তনের প্রত্যয়
+                {eyebrow}
               </span>
             </div>
 
             {/* Main Campaign Headline */}
             <h1 className="text-2xl sm:text-4xl lg:text-6xl xl:text-7xl font-extrabold text-white bangla-headline leading-tight tracking-tight mb-2 sm:mb-3">
-              চলো একসাথে গড়ি <br className="hidden sm:inline" />
+              {headline} <br className="hidden sm:inline" />
               <span className="text-white drop-shadow-sm relative inline-block">
-                বনপাড়া পৌরসভা
+                {headlineAccent}
                 <span className="absolute -bottom-1 left-0 right-0 h-1 sm:h-1.5 bg-[#D71920] rounded-full" />
               </span>
             </h1>
@@ -80,7 +92,7 @@ export default function HeroSection() {
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-xl bg-[#002818]/90 border border-[#36B34A]/40 text-white shadow-md">
                 <Award className="w-4 h-4 text-[#36B34A]" />
                 <span className="text-xs sm:text-sm font-bold text-gray-200">
-                  মেয়র পদপ্রার্থী: <strong className="text-white font-extrabold">{CAMPAIGN_DATA.name}</strong>
+                  মেয়র পদপ্রার্থী: <strong className="text-white font-extrabold">{name}</strong>
                 </span>
               </div>
             </div>
@@ -111,7 +123,7 @@ export default function HeroSection() {
 
                   {/* Candidate image: Fist & Head pop out above & left, lower body & other arm blend into circle shape */}
                   <image
-                    href="/images/humayonkabir.png"
+                    href={heroPortrait}
                     x="-75"
                     y="0"
                     width="1200"
@@ -134,7 +146,7 @@ export default function HeroSection() {
 
             {/* Supporting Text */}
             <p className="text-xs sm:text-base lg:text-lg text-gray-200 bangla-body max-w-2xl mx-auto lg:mx-0 mb-4 sm:mb-5 font-normal leading-relaxed">
-              {CAMPAIGN_DATA.heroSupport}
+              {support}
             </p>
 
             {/* CTA Buttons */}

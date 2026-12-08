@@ -4,8 +4,23 @@ import React from 'react';
 import { ArrowUp, Heart, Shield } from 'lucide-react';
 import Emblem from './Emblem';
 import { CAMPAIGN_DATA, NAV_LINKS } from '@/data/campaignData';
+import type { PublicSiteData } from '@/modules/public/service';
 
-export default function Footer() {
+interface FooterProps {
+  profile?: PublicSiteData['profile'];
+  section?: PublicSiteData['sections'][string];
+}
+
+export default function Footer({ profile, section }: FooterProps) {
+  const name = profile?.nameBn || CAMPAIGN_DATA.name;
+  const designation = profile?.designationBn || CAMPAIGN_DATA.designation;
+  const theme = profile?.themeBn || CAMPAIGN_DATA.theme;
+  const footerNote =
+    section?.subtitleBn ||
+    'বনপাড়া পৌরসভাকে একটি আধুনিক, পরিকল্পিত, সুশাসিত ও নাগরিকবান্ধব নগরীতে রূপান্তর করতে আমরা সকলের দোয়া, সমর্থন ও প্রত্যক্ষ সহযোগিতা প্রত্যাশা করছি।';
+  const privacyPolicy =
+    section?.bodyBn ||
+    'নাগরিক মতামত ফরমে সংগৃহীত তথ্য শুধুমাত্র নির্বাচনি উন্নয়ন পরিকল্পনা ও স্থানীয় অগ্রাধিকার মূল্যায়নে ব্যবহৃত হবে। কোনো বাণিজ্যিক উদ্দেশ্যে তথ্য প্রকাশ করা হবে না।';
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -36,20 +51,20 @@ export default function Footer() {
               <Emblem size={48} />
               <div>
                 <h3 className="text-2xl font-bold text-white tracking-tight">
-                  {CAMPAIGN_DATA.name}
+                  {name}
                 </h3>
                 <p className="text-[#36B34A] text-sm font-semibold">
-                  {CAMPAIGN_DATA.designation}
+                  {designation}
                 </p>
               </div>
             </div>
 
             <p className="text-xl sm:text-2xl font-extrabold text-white bangla-headline leading-snug pt-2">
-              “{CAMPAIGN_DATA.theme}”
+              “{theme}”
             </p>
 
             <p className="text-sm text-gray-300 leading-relaxed max-w-md font-normal">
-              বনপাড়া পৌরসভাকে একটি আধুনিক, পরিকল্পিত, সুশাসিত ও নাগরিকবান্ধব নগরীতে রূপান্তর করতে আমরা সকলের দোয়া, সমর্থন ও প্রত্যক্ষ সহযোগিতা প্রত্যাশা করছি।
+              {footerNote}
             </p>
           </div>
 
@@ -80,7 +95,7 @@ export default function Footer() {
               <span>নীতিমালা ও গোপনীয়তা</span>
             </div>
             <p className="leading-relaxed">
-              নাগরিক মতামত ফরমে সংগৃহীত তথ্য শুধুমাত্র নির্বাচনি উন্নয়ন পরিকল্পনা ও স্থানীয় অগ্রাধিকার মূল্যায়নে ব্যবহৃত হবে। কোনো বাণিজ্যিক উদ্দেশ্যে তথ্য প্রকাশ করা হবে না।
+              {privacyPolicy}
             </p>
           </div>
 
@@ -89,7 +104,7 @@ export default function Footer() {
         {/* Footer Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
           <div>
-            <p>© ২০২৭ {CAMPAIGN_DATA.name} নির্বাচনি প্রচারণা। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p>© ২০২৭ {name} নির্বাচনি প্রচারণা। সর্বস্বত্ব সংরক্ষিত।</p>
           </div>
 
           <div className="flex items-center gap-4">

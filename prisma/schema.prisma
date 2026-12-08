@@ -1,0 +1,485 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum StorageProvider {
+  LOCAL
+  S3
+}
+
+enum FeedbackStatus {
+  NEW
+  UNDER_REVIEW
+  IN_PROGRESS
+  RESOLVED
+  ARCHIVED
+}
+
+enum NotificationType {
+  FEEDBACK_NEW
+  CONTENT_PUBLISHED
+  ADMIN_ACTION
+  SYSTEM_WARNING
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  avatarUrl    String?
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  userRoles     UserRole[]
+  sessions      Session[]
+  feedbackNotes FeedbackNote[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+  uploadedMedia Media[]        @relation("MediaUploader")
+
+  @@index([email])
+  @@index([isActive])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  displayName String
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userRoles       UserRole[]
+  rolePermissions RolePermission[]
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  module      String
+  action      String
+  code        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  rolePermissions RolePermission[]
+
+  @@unique([module, action])
+  @@index([module])
+}
+
+model UserRole {
+  userId     String
+  roleId     String
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Media {
+  id              String          @id @default(cuid())
+  fileName        String
+  originalName    String
+  url             String          @unique
+  storageKey      String
+  storageProvider StorageProvider @default(LOCAL)
+  mimeType        String
+  sizeBytes       Int
+  width           Int?
+  height          Int?
+  altTextBn       String?
+  altTextEn       String?
+  category        String          @default("general")
+  uploadedById    String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  uploadedBy          User?                 @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  heroProfiles        CandidateProfile[]    @relation("HeroPortraitMedia")
+  formalProfiles      CandidateProfile[]    @relation("FormalPortraitMedia")
+  developmentItems    DevelopmentPriority[]
+  activities          Activity[]
+  galleryItems        GalleryItem[]
+  wards               Ward[]
+
+  @@index([category])
+  @@index([createdAt])
+}
+
+model CandidateProfile {
+  id                  String        @id @default(cuid())
+  slug                String        @unique @default("primary")
+  nameBn              String
+  nameEn              String
+  designationBn       String
+  designationEn       String?
+  locationBn          String
+  locationEn          String?
+  themeBn             String
+  themeEn             String?
+  eyebrowBn           String
+  eyebrowEn           String?
+  heroHeadlineBn      String
+  heroHeadlineEn      String?
+  heroHeadlineAccentBn String
+  heroHeadlineAccentEn String?
+  heroSupportBn       String
+  heroSupportEn       String?
+  heroPortraitUrl     String
+  formalPortraitUrl   String
+  heroPortraitMediaId String?
+  formalPortraitMediaId String?
+  bioHeadingBn        String
+  bioHeadingEn        String?
+  bioSubtitleBn       String?
+  bioSubtitleEn       String?
+  bioTextBn           String
+  bioTextEn           String?
+  bioParagraph2Bn     String
+  bioParagraph2En     String?
+  specialMessageBn    String?
+  specialMessageEn    String?
+  credoQuoteBn        String?
+  credoQuoteEn        String?
+  valuesJson          Json
+  visionTitleBn       String
+  visionTitleEn       String?
+  visionTextBn        String
+  visionTextEn        String?
+  visionPointsJson    Json?
+  missionTitleBn      String
+  missionTitleEn      String?
+  missionTextBn       String
+  missionTextEn       String?
+  missionPointsJson   Json?
+  status              ContentStatus @default(PUBLISHED)
+  hasUnpublishedDraft Boolean       @default(false)
+  draftPayload        Json?
+  publishedAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  heroPortraitMedia   Media? @relation("HeroPortraitMedia", fields: [heroPortraitMediaId], references: [id], onDelete: SetNull)
+  formalPortraitMedia Media? @relation("FormalPortraitMedia", fields: [formalPortraitMediaId], references: [id], onDelete: SetNull)
+}
+
+model ContactInfo {
+  id               String   @id @default(cuid())
+  slug             String   @unique @default("primary")
+  candidateNameBn  String
+  candidateNameEn  String?
+  officeTitleBn    String
+  officeTitleEn    String?
+  officeSubtitleBn String?
+  officeSubtitleEn String?
+  officeAddressBn  String
+  officeAddressEn  String?
+  officeHoursBn    String?
+  officeHoursEn    String?
+  officeInfoBn     String?
+  officeInfoEn     String?
+  phone            String
+  phoneDisplay     String
+  emergencyHotline String?
+  email            String
+  whatsapp         String?
+  googleMapsUrl    String?
+  facebookUrl      String?
+  youtubeUrl       String?
+  twitterUrl       String?
+  instagramUrl     String?
+  isPublished      Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+  createdAt        DateTime @default(now())
+}
+
+model Page {
+  id                String        @id @default(cuid())
+  slug              String        @unique
+  titleBn           String
+  titleEn           String
+  metaTitleBn       String?
+  metaDescriptionBn String?
+  status            ContentStatus @default(PUBLISHED)
+  publishedAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  sections ContentSection[]
+
+  @@index([status])
+}
+
+model ContentSection {
+  id                  String    @id @default(cuid())
+  pageId              String
+  sectionKey          String
+  titleBn             String
+  titleEn             String?
+  subtitleBn          String?
+  subtitleEn          String?
+  badgeBn             String?
+  badgeEn             String?
+  bodyBn              String?
+  bodyEn              String?
+  extraJson           Json?
+  draftJson           Json?
+  hasUnpublishedDraft Boolean   @default(false)
+  sortOrder           Int       @default(0)
+  isPublished         Boolean   @default(true)
+  publishedAt         DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  page Page @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, sectionKey])
+  @@index([pageId, sortOrder])
+}
+
+model DevelopmentPriority {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  titleBn       String
+  titleEn       String?
+  descriptionBn String
+  descriptionEn String?
+  icon          String    @default("CheckCircle2")
+  detailsBn     Json
+  detailsEn     Json?
+  imageId       String?
+  sortOrder     Int       @default(0)
+  isPublished   Boolean   @default(true)
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  image Media? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+
+  @@index([isPublished, sortOrder])
+}
+
+model Activity {
+  id            String    @id @default(cuid())
+  titleBn       String
+  titleEn       String?
+  dateLabelBn   String
+  dateLabelEn   String?
+  locationBn    String
+  locationEn    String?
+  categoryBn    String
+  categoryEn    String?
+  descriptionBn String
+  descriptionEn String?
+  detailsBn     String
+  detailsEn     String?
+  statusTextBn  String
+  statusTextEn  String?
+  imageId       String?
+  isVerified    Boolean   @default(true)
+  isPublished   Boolean   @default(true)
+  sortOrder     Int       @default(0)
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  image Media? @relation(fields: [imageId], references: [id], onDelete: SetNull)
+
+  @@index([categoryBn])
+  @@index([isPublished, sortOrder])
+}
+
+model GalleryCategory {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameBn        String
+  nameEn        String
+  descriptionBn String?
+  descriptionEn String?
+  sortOrder     Int      @default(0)
+  isPublished   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  items GalleryItem[]
+
+  @@index([sortOrder])
+}
+
+model GalleryItem {
+  id            String    @id @default(cuid())
+  categoryId    String
+  mediaId       String
+  titleBn       String
+  titleEn       String?
+  descriptionBn String?
+  descriptionEn String?
+  sortOrder     Int       @default(0)
+  isPublished   Boolean   @default(true)
+  publishedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  category GalleryCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  media    Media           @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId, sortOrder])
+  @@index([isPublished, sortOrder])
+}
+
+model Ward {
+  id               String    @id @default(cuid())
+  wardNumber       Int       @unique
+  nameBn           String
+  nameEn           String
+  descriptionBn    String?
+  descriptionEn    String?
+  infoBn           String?
+  infoEn           String?
+  publicServicesBn String?
+  publicServicesEn String?
+  imageId          String?
+  isPublished      Boolean   @default(true)
+  publishedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  image               Media?          @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  feedbackSubmissions CivicFeedback[]
+
+  @@index([isPublished, wardNumber])
+}
+
+model CivicFeedback {
+  id                String         @id @default(cuid())
+  citizenName       String
+  wardId            String?
+  areaText          String
+  contactInfo       String?
+  topic             String
+  category          String?
+  message           String
+  status            FeedbackStatus @default(NEW)
+  consentGiven      Boolean        @default(true)
+  retentionDeleteAt DateTime?
+  ipHash            String?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  ward  Ward?          @relation(fields: [wardId], references: [id], onDelete: SetNull)
+  notes FeedbackNote[]
+
+  @@index([status])
+  @@index([wardId])
+  @@index([createdAt])
+  @@index([topic])
+}
+
+model FeedbackNote {
+  id         String   @id @default(cuid())
+  feedbackId String
+  authorId   String
+  note       String
+  createdAt  DateTime @default(now())
+
+  feedback CivicFeedback @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  author   User          @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@index([feedbackId, createdAt])
+}
+
+model Notification {
+  id          String           @id @default(cuid())
+  recipientId String?
+  type        NotificationType
+  title       String
+  message     String
+  module      String?
+  recordId    String?
+  linkUrl     String?
+  isRead      Boolean          @default(false)
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+
+  recipient User? @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, isRead])
+  @@index([createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userEmail String?
+  action    String
+  module    String
+  recordId  String?
+  summary   String
+  metadata  Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([module])
+  @@index([createdAt])
+}
+
+model SystemSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  group       String   @default("general")
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([group])
+}

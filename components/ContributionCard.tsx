@@ -13,6 +13,12 @@ export default function ContributionCard({ item, onSelect }: ContributionCardPro
   return (
     <div className="bg-white rounded-2xl p-6 sm:p-7 border border-[#D8E5DC] shadow-sm hover:border-[#36B34A] hover:shadow-md transition-all duration-300 flex flex-col justify-between group">
       <div>
+        {item.imageUrl && (
+          <div className="aspect-[16/9] rounded-xl overflow-hidden mb-4 bg-[#F5F8F4]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.imageUrl} alt={item.title} className="w-full h-full object-cover" />
+          </div>
+        )}
         {/* Top Badges: Category & Status */}
         <div className="flex items-center justify-between gap-2 mb-4">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#004225]/10 text-[#004225] text-xs font-bold">

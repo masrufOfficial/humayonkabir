@@ -3,8 +3,27 @@
 import React from 'react';
 import { Eye, Target, Sparkles, Check, ArrowUpRight } from 'lucide-react';
 import { CAMPAIGN_DATA } from '@/data/campaignData';
+import type { PublicSiteData } from '@/modules/public/service';
 
-export default function VisionMission() {
+interface VisionMissionProps {
+  profile?: PublicSiteData['profile'];
+  section?: PublicSiteData['sections'][string];
+}
+
+export default function VisionMission({ profile, section }: VisionMissionProps) {
+  const badge = section?.badgeBn || 'আমাদের লক্ষ্য ও অঙ্গীকার';
+  const heading = section?.titleBn || 'ভবিষ্যৎ বনপাড়া বিনির্মাণে আমাদের দর্শন';
+  const subtitle = section?.subtitleBn || 'একটি দায়িত্বশীল ও গণমুখী পৌর প্রশাসন নিশ্চিত করতে আমাদের সুনির্দিষ্ট দৃষ্টিভঙ্গি ও কার্যকর কর্মপরিকল্পনা।';
+  const visionTitle = profile?.visionTitleBn || CAMPAIGN_DATA.vision.title;
+  const visionText = profile?.visionTextBn || CAMPAIGN_DATA.vision.text;
+  const visionPoints = profile?.visionPoints?.length
+    ? profile.visionPoints
+    : ['পরিচ্ছন্ন ও পরিবেশবান্ধব সবুজ পৌর চত্বর', 'দ্রুত ও নির্ভরযোগ্য ডিজিটাল নাগরিকসেবা', 'সকল উন্নয়নমূলক কাজে নাগরিক অংশগ্রহণ'];
+  const missionTitle = profile?.missionTitleBn || CAMPAIGN_DATA.mission.title;
+  const missionText = profile?.missionTextBn || CAMPAIGN_DATA.mission.text;
+  const missionPoints = profile?.missionPoints?.length
+    ? profile.missionPoints
+    : ['জবাবদিহিমূলক পৌর সেবা নিশ্চিতকরণ', 'জরুরি নাগরিক সমস্যার অগ্রাধিকারভিত্তিক সমাধান', 'স্থানীয় যুব ও প্রান্তিক নাগরিকদের ক্ষমতায়ন'];
   return (
     <section id="vision" className="py-20 lg:py-24 bg-white relative overflow-hidden">
       
@@ -18,13 +37,13 @@ export default function VisionMission() {
         <div className="text-center max-w-3xl mx-auto mb-16">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#004225]/10 text-[#004225] text-sm font-bold mb-3 border border-[#004225]/15">
             <Sparkles className="w-4 h-4 text-[#D71920]" />
-            আমাদের লক্ষ্য ও অঙ্গীকার
+            {badge}
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#173B2A] tracking-tight bangla-headline mb-4">
-            ভবিষ্যৎ বনপাড়া বিনির্মাণে আমাদের দর্শন
+            {heading}
           </h2>
           <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">
-            একটি দায়িত্বশীল ও গণমুখী পৌর প্রশাসন নিশ্চিত করতে আমাদের সুনির্দিষ্ট দৃষ্টিভঙ্গি ও কার্যকর কর্মপরিকল্পনা।
+            {subtitle}
           </p>
           <div className="w-20 h-1.5 bg-[#D71920] mx-auto rounded-full mt-4" />
         </div>
@@ -50,32 +69,22 @@ export default function VisionMission() {
 
               <h3 className="text-2xl sm:text-3xl font-bold text-white mb-4 flex items-center gap-3">
                 <Eye className="w-7 h-7 text-[#36B34A]" />
-                <span>{CAMPAIGN_DATA.vision.title}</span>
+                <span>{visionTitle}</span>
               </h3>
 
               <p className="text-base sm:text-lg text-gray-200 bangla-body mb-8 leading-relaxed font-normal">
-                {CAMPAIGN_DATA.vision.text}
+                {visionText}
               </p>
 
               <div className="space-y-3 pt-4 border-t border-white/15">
-                <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#36B34A]/20 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 text-[#36B34A]" />
+                {visionPoints.map((pt, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="w-5 h-5 rounded-full bg-[#36B34A]/20 flex items-center justify-center shrink-0 mt-0.5">
+                      <Check className="w-3.5 h-3.5 text-[#36B34A]" />
+                    </div>
+                    <span className="text-sm text-gray-200">{pt}</span>
                   </div>
-                  <span className="text-sm text-gray-200">পরিচ্ছন্ন ও পরিবেশবান্ধব সবুজ পৌর চত্বর</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#36B34A]/20 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 text-[#36B34A]" />
-                  </div>
-                  <span className="text-sm text-gray-200">দ্রুত ও নির্ভরযোগ্য ডিজিটাল নাগরিকসেবা</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#36B34A]/20 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 text-[#36B34A]" />
-                  </div>
-                  <span className="text-sm text-gray-200">সকল উন্নয়নমূলক কাজে নাগরিক অংশগ্রহণ</span>
-                </div>
+                ))}
               </div>
             </div>
 
@@ -104,32 +113,22 @@ export default function VisionMission() {
 
               <h3 className="text-2xl sm:text-3xl font-bold text-[#003B24] mb-4 flex items-center gap-3">
                 <Target className="w-7 h-7 text-[#D71920]" />
-                <span>{CAMPAIGN_DATA.mission.title}</span>
+                <span>{missionTitle}</span>
               </h3>
 
               <p className="text-base sm:text-lg text-gray-700 bangla-body mb-8 leading-relaxed font-normal">
-                {CAMPAIGN_DATA.mission.text}
+                {missionText}
               </p>
 
               <div className="space-y-3 pt-4 border-t border-[#D8E5DC]">
-                <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#D71920]/15 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 text-[#D71920]" />
+                {missionPoints.map((pt, i) => (
+                  <div key={i} className="flex items-start gap-3">
+                    <div className="w-5 h-5 rounded-full bg-[#D71920]/15 flex items-center justify-center shrink-0 mt-0.5">
+                      <Check className="w-3.5 h-3.5 text-[#D71920]" />
+                    </div>
+                    <span className="text-sm text-gray-700">{pt}</span>
                   </div>
-                  <span className="text-sm text-gray-700">জবাবদিহিমূলক পৌর সেবা নিশ্চিতকরণ</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#D71920]/15 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 text-[#D71920]" />
-                  </div>
-                  <span className="text-sm text-gray-700">জরুরি নাগরিক সমস্যার অগ্রাধিকারভিত্তিক সমাধান</span>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-5 h-5 rounded-full bg-[#D71920]/15 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 text-[#D71920]" />
-                  </div>
-                  <span className="text-sm text-gray-700">স্থানীয় যুব ও প্রান্তিক নাগরিকদের ক্ষমতায়ন</span>
-                </div>
+                ))}
               </div>
             </div>
 

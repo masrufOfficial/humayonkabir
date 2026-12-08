@@ -3,30 +3,61 @@
 import React, { useState } from 'react';
 import { Send, MessageSquareQuote, CheckCircle, AlertCircle, Phone, MessageCircle } from 'lucide-react';
 import { CAMPAIGN_DATA } from '@/data/campaignData';
+import type { PublicSiteData } from '@/modules/public/service';
 
 interface FormState {
   name: string;
+  wardNumber: string;
   area: string;
   contact: string;
   topic: string;
   message: string;
+  consent: boolean;
 }
 
-export default function CitizenFeedback() {
+interface CitizenFeedbackProps {
+  contact?: PublicSiteData['contact'];
+  wards?: PublicSiteData['wards'];
+  section?: PublicSiteData['sections'][string];
+  privacyNoticeBn?: string;
+}
+
+export default function CitizenFeedback({
+  contact,
+  wards,
+  section,
+  privacyNoticeBn,
+}: CitizenFeedbackProps) {
   const [formData, setFormData] = useState<FormState>({
     name: '',
+    wardNumber: '',
     area: '',
     contact: '',
     topic: 'রাস্তা ও ড্রেনেজ সমস্যা',
     message: '',
+    consent: true,
   });
 
-  const [errors, setErrors] = useState<Partial<FormState>>({});
+  const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [submitError, setSubmitError] = useState('');
+  const [referenceId, setReferenceId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  const phone = contact?.phone || CAMPAIGN_DATA.contact.phone;
+  const whatsapp = contact?.whatsapp || CAMPAIGN_DATA.contact.whatsapp;
+  const badge = section?.badgeBn || 'নাগরিক অংশগ্রহণ';
+  const heading = section?.titleBn || 'আপনার মতামত, বনপাড়ার উন্নয়নের শক্তি';
+  const subtitle =
+    section?.subtitleBn ||
+    'আপনার এলাকার সমস্যা, প্রয়োজন ও উন্নয়ন-সংক্রান্ত প্রস্তাব আমাদের জানান। নাগরিকদের মতামত স্থানীয় অগ্রাধিকার নির্ধারণে সহায়ক হতে পারে।';
+  const privacyText =
+    privacyNoticeBn ||
+    section?.bodyBn ||
+    'আপনার দেওয়া তথ্য গোপনীয়তার সাথে সংরক্ষিত থাকবে এবং শুধুমাত্র স্থানীয় পরিকল্পনা প্রণয়নে সহায়ক হিসেবে বিবেচিত হবে।';
+
   const validate = () => {
-    const newErrors: Partial<FormState> = {};
+    const newErrors: Partial<Record<keyof FormState, string>> = {};
     if (!formData.name.trim()) {
       newErrors.name = 'অনুগ্রহ করে আপনার নাম লিখুন';
     }
@@ -38,44 +69,60 @@ export default function CitizenFeedback() {
     } else if (formData.message.trim().length < 10) {
       newErrors.message = 'মতামতটি অন্তত ১০ অক্ষরের হতে হবে';
     }
+    if (!formData.consent) {
+      newErrors.consent = 'অনুগ্রহ করে গোপনীয়তা নীতিমালায় সম্মতি দিন';
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError('');
     if (!validate()) return;
 
     setIsSubmitting(true);
-
-    // Simulate safe local handling with transparent user notice
-    setTimeout(() => {
-      // Store locally in browser for candidate review demonstration
-      try {
-        const stored = JSON.parse(localStorage.getItem('bonpara_feedback_demo') || '[]');
-        stored.push({
-          ...formData,
-          date: new Date().toISOString(),
-        });
-        localStorage.setItem('bonpara_feedback_demo', JSON.stringify(stored));
-      } catch (err) {
-        // ignore localStorage errors in private mode
+    try {
+      const res = await fetch('/api/public/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          citizenName: formData.name,
+          wardNumber: formData.wardNumber ? Number(formData.wardNumber) : null,
+          areaText: formData.area,
+          contactInfo: formData.contact || null,
+          topic: formData.topic,
+          message: formData.message,
+          consentGiven: formData.consent,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(data.error || 'মতামত সংরক্ষণে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+        return;
       }
-
-      setIsSubmitting(false);
+      setReferenceId(data.referenceId || '');
       setIsSubmitted(true);
-    }, 600);
+    } catch {
+      setSubmitError('সার্ভারের সাথে সংযোগ স্থাপন করা যায়নি। অনুগ্রহ করে কিছুক্ষণ পর চেষ্টা করুন।');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setFormData({
       name: '',
+      wardNumber: '',
       area: '',
       contact: '',
       topic: 'রাস্তা ও ড্রেনেজ সমস্যা',
       message: '',
+      consent: true,
     });
     setErrors({});
+    setSubmitError('');
+    setReferenceId('');
     setIsSubmitted(false);
   };
 
@@ -87,13 +134,13 @@ export default function CitizenFeedback() {
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#004225]/10 text-[#004225] text-sm font-bold mb-3 border border-[#004225]/15">
             <MessageSquareQuote className="w-4 h-4 text-[#D71920]" />
-            নাগরিক অংশগ্রহণ
+            {badge}
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#173B2A] tracking-tight bangla-headline mb-4">
-            আপনার মতামত, বনপাড়ার উন্নয়নের শক্তি
+            {heading}
           </h2>
           <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto bangla-body">
-            আপনার এলাকার সমস্যা, প্রয়োজন ও উন্নয়ন-সংক্রান্ত প্রস্তাব আমাদের জানান। নাগরিকদের মতামত স্থানীয় অগ্রাধিকার নির্ধারণে সহায়ক হতে পারে।
+            {subtitle}
           </p>
           <div className="w-20 h-1.5 bg-[#D71920] mx-auto rounded-full mt-4" />
         </div>
@@ -117,21 +164,22 @@ export default function CitizenFeedback() {
                     ধন্যবাদ, {formData.name}!
                   </h3>
                   <p className="text-sm sm:text-base text-gray-600 max-w-md mx-auto">
-                    আপনার প্রস্তাবটি আমাদের ডিজিটাল নাগরিক মতামত ডায়রিতে সাময়িকভাবে সংরক্ষিত হয়েছে।
+                    আপনার মতামতটি নিরাপদে আমাদের নাগরিক মতামত পোর্টালে নথিভুক্ত হয়েছে।
+                    {referenceId ? ` (রেফারেন্স নং: #${referenceId})` : ''}
                   </p>
                 </div>
 
                 <div className="p-4 bg-[#F5F8F4] rounded-2xl border border-[#D8E5DC] text-xs sm:text-sm text-gray-600 max-w-lg mx-auto text-left space-y-2">
                   <p className="font-semibold text-[#004225] flex items-center gap-1.5">
                     <AlertCircle className="w-4 h-4 text-[#D71920] shrink-0" />
-                    স্বচ্ছতা বার্তা (ওয়েব পোর্টাল সংস্করণ):
+                    জরুরি যোগাযোগের মাধ্যম:
                   </p>
                   <p>
-                    এটি একটি অনলাইন মতামত প্রদর্শন পোর্টাল। আপনি সরাসরি নির্বাচনি প্রচার সেলের সাথে যোগাযোগ করতে বা জরুরি সমস্যা জানাতে নিচের মাধ্যমগুলো ব্যবহার করতে পারেন:
+                    আপনি সরাসরি নির্বাচনি প্রচার সেলের সাথে যোগাযোগ করতে বা জরুরি সমস্যা জানাতে নিচের মাধ্যমগুলো ব্যবহার করতে পারেন:
                   </p>
                   <div className="flex flex-wrap gap-2 pt-2">
                     <a
-                      href={`https://wa.me/${CAMPAIGN_DATA.contact.whatsapp}`}
+                      href={`https://wa.me/${whatsapp}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#25D366] text-white text-xs font-bold"
@@ -140,7 +188,7 @@ export default function CitizenFeedback() {
                       হোয়াটসঅ্যাপে পাঠান
                     </a>
                     <a
-                      href={`tel:${CAMPAIGN_DATA.contact.phone}`}
+                      href={`tel:${phone}`}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#004225] text-white text-xs font-bold"
                     >
                       <Phone className="w-3.5 h-3.5" />
@@ -160,8 +208,14 @@ export default function CitizenFeedback() {
             ) : (
               /* Feedback Form */
               <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {submitError && (
+                  <div className="p-3.5 rounded-xl bg-red-50 border border-[#D71920]/40 text-[#D71920] text-xs sm:text-sm flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                   {/* Name field */}
                   <div>
                     <label htmlFor="fb-name" className="block text-sm font-bold text-[#173B2A] mb-2">
@@ -186,17 +240,43 @@ export default function CitizenFeedback() {
                     )}
                   </div>
 
-                  {/* Area / Ward field */}
+                  {/* Ward selector */}
+                  <div>
+                    <label htmlFor="fb-ward" className="block text-sm font-bold text-[#173B2A] mb-2">
+                      ওয়ার্ড নির্বাচন করুন
+                    </label>
+                    <select
+                      id="fb-ward"
+                      value={formData.wardNumber}
+                      onChange={(e) => setFormData({ ...formData, wardNumber: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl border border-[#D8E5DC] text-sm focus:border-[#004225] focus:outline-none focus:ring-1 focus:ring-[#004225] bg-white"
+                    >
+                      <option value="">ওয়ার্ড নির্বাচন (ঐচ্ছিক)</option>
+                      {(wards?.length
+                        ? wards
+                        : Array.from({ length: 9 }, (_, i) => ({
+                            wardNumber: i + 1,
+                            nameBn: `ওয়ার্ড নং ০${i + 1}`,
+                          }))
+                      ).map((w) => (
+                        <option key={w.wardNumber} value={String(w.wardNumber)}>
+                          {w.nameBn}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Area field */}
                   <div>
                     <label htmlFor="fb-area" className="block text-sm font-bold text-[#173B2A] mb-2">
-                      এলাকার নাম / ওয়ার্ড নং <span className="text-[#D71920]">*</span>
+                      এলাকার নাম / মহল্লা <span className="text-[#D71920]">*</span>
                     </label>
                     <input
                       id="fb-area"
                       type="text"
                       value={formData.area}
                       onChange={(e) => setFormData({ ...formData, area: e.target.value })}
-                      placeholder="যেমন: ওয়ার্ড নং ৪, কালিকাপুর"
+                      placeholder="যেমন: কালিকাপুর, বাইপাস"
                       className={`w-full px-4 py-3 rounded-xl border text-sm focus:outline-none transition-colors ${
                         errors.area
                           ? 'border-[#D71920] bg-red-50/50 focus:ring-1 focus:ring-[#D71920]'
@@ -272,6 +352,22 @@ export default function CitizenFeedback() {
                   )}
                 </div>
 
+                {/* Privacy Consent */}
+                <label className="flex items-start gap-2.5 text-xs text-gray-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.consent}
+                    onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
+                    className="mt-0.5 rounded border-[#D8E5DC] text-[#004225] focus:ring-[#004225]"
+                  />
+                  <span>{privacyText}</span>
+                </label>
+                {errors.consent && (
+                  <p className="text-xs text-[#D71920] flex items-center gap-1">
+                    <AlertCircle className="w-3.5 h-3.5" /> {errors.consent}
+                  </p>
+                )}
+
                 {/* Submit button */}
                 <div className="pt-2">
                   <button
@@ -282,7 +378,7 @@ export default function CitizenFeedback() {
                     {isSubmitting ? (
                       <span className="flex items-center gap-2">
                         <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                        যাচাই করা হচ্ছে...
+                        সংরক্ষণ করা হচ্ছে...
                       </span>
                     ) : (
                       <>
@@ -291,9 +387,6 @@ export default function CitizenFeedback() {
                       </>
                     )}
                   </button>
-                  <p className="text-center text-xs text-gray-500 mt-3">
-                    আপনার দেওয়া তথ্য গোপনীয়তার সাথে সংরক্ষিত থাকবে এবং শুধুমাত্র স্থানীয় পরিকল্পনা প্রণয়নে সহায়ক হিসেবে বিবেচিত হবে।
-                  </p>
                 </div>
 
               </form>
